@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for MySQL to accept connections
+        env:
+          MYSQL_PWD: root
+        run: |
+          for i in $(seq 1 60); do
+            mysql -h 127.0.0.1 -u root -e 'SELECT 1' > /dev/null 2>&1 && exit 0
+            sleep 2
+          done
+          echo "MySQL did not become ready" && exit 1
+      - name: Run all SQL scripts
+        env:
+          MYSQL_PWD: root
+        run: ./scripts/run_all.sh -h 127.0.0.1 -u root
