@@ -22,7 +22,7 @@ scripts/run_all.sh      # runs every SQL file in order
 Requires MySQL 8.0. Start one with Docker if you don't have it installed:
 
 ```bash
-docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=root -p 3306:3306 mysql:8.0
+docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=root -p 127.0.0.1:3306:3306 mysql:8.0
 ```
 
 Run all scripts in order:
